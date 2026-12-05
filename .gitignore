@@ -34,3 +34,5 @@ tmp/
 !**/allatori/**
 
 .flattened-pom.xml
+# 技能同步指纹（自动生成，请勿提交）
+.claude/skills-sync-manifest.json
