@@ -12,7 +12,9 @@
  */
 package vip.xiaonuo.dev.feign.provider.file;
 
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import feign.Response;
@@ -176,5 +178,79 @@ public class DevFileFeignProvider implements DevFileFeign {
     @Override
     public String registerSharedFileReturnId(String sourceFileId, String targetEngine, String fileName, Long sizeBytes) {
         return devFileApi.registerSharedFileReturnId(sourceFileId, targetEngine, fileName, sizeBytes);
+    }
+
+    @Override
+    public boolean isFileEncrypted(String fileId) {
+        return devFileApi.isFileEncrypted(fileId);
+    }
+
+    @Override
+    public byte[] readFileHead(String engine, String bucket, String fileKey, int maxBytes) {
+        return devFileApi.readFileHead(engine, bucket, fileKey, maxBytes);
+    }
+
+    @Override
+    public void generateThumbnailWithFormat(String fileId, String imageFormat) {
+        devFileApi.generateThumbnail(fileId, imageFormat);
+    }
+
+    @Override
+    public JSONObject initMultipartUpload(String engine, String fileName) {
+        return devFileApi.initMultipartUpload(engine, fileName);
+    }
+
+    @Override
+    public String uploadMultipartPart(String engine, String bucket, String fileKey, String uploadId, int partNumber,
+                                      long size, byte[] content) {
+        byte[] bytes = ObjectUtil.isNull(content) ? new byte[0] : content;
+        return devFileApi.uploadMultipartPart(engine, bucket, fileKey, uploadId, partNumber, new ByteArrayInputStream(bytes), size);
+    }
+
+    @Override
+    public String completeMultipartUploadReturnId(String engine, String bucket, String fileKey, String uploadId,
+                                                  int partTotal, String fileName, Long sizeBytes) {
+        return devFileApi.completeMultipartUploadReturnId(engine, bucket, fileKey, uploadId, partTotal, fileName, sizeBytes);
+    }
+
+    @Override
+    public void abortMultipartUpload(String engine, String bucket, String fileKey, String uploadId) {
+        devFileApi.abortMultipartUpload(engine, bucket, fileKey, uploadId);
+    }
+
+    @Override
+    public JSONObject getObjectLockInfo(String engine, String bucket) {
+        return devFileApi.getObjectLockInfo(engine, bucket);
+    }
+
+    @Override
+    public int setObjectLegalHold(String engine, String bucket, String fileKey, boolean on) {
+        return devFileApi.setObjectLegalHold(engine, bucket, fileKey, on);
+    }
+
+    @Override
+    public int setObjectRetention(String engine, String bucket, String fileKey, String retainUntil) {
+        return devFileApi.setObjectRetention(engine, bucket, fileKey,
+                StrUtil.isBlank(retainUntil) ? null : DateUtil.parseDateTime(retainUntil));
+    }
+
+    @Override
+    public int deleteAbsoluteAllVersionsById(String id, boolean bypassGovernance) {
+        return devFileApi.deleteAbsoluteAllVersionsById(id, bypassGovernance);
+    }
+
+    @Override
+    public JSONObject getFileInfoByIdIncludeDeleted(String id) {
+        return devFileApi.getFileInfoByIdIncludeDeleted(id);
+    }
+
+    @Override
+    public void storageRustFsFile(String bucket, String key, byte[] bytes) {
+        devFileApi.storageRustFsFile(bucket, key, bytes);
+    }
+
+    @Override
+    public int deleteRustFsByPrefix(String bucket, String prefix) {
+        return devFileApi.deleteRustFsByPrefix(bucket, prefix);
     }
 }

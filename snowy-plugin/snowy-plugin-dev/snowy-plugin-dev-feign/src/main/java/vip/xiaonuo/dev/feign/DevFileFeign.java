@@ -293,4 +293,161 @@ public interface DevFileFeign {
                                       @RequestParam(value = "targetEngine", required = false) String targetEngine,
                                       @RequestParam(value = "fileName", required = false) String fileName,
                                       @RequestParam(value = "sizeBytes", required = false) Long sizeBytes);
+
+    /**
+     * 查询底座文件的存储对象是否已在服务端加密
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 10:00
+     **/
+    @PostMapping("/feign/dev/file/isFileEncrypted")
+    boolean isFileEncrypted(@RequestParam(value = "fileId", required = false) String fileId);
+
+    /**
+     * 读取文件开头最多maxBytes个字节
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 16:00
+     **/
+    @PostMapping("/feign/dev/file/readFileHead")
+    byte[] readFileHead(@RequestParam(value = "engine", required = false) String engine,
+                        @RequestParam(value = "bucket", required = false) String bucket,
+                        @RequestParam(value = "fileKey", required = false) String fileKey,
+                        @RequestParam(value = "maxBytes") int maxBytes);
+
+    /**
+     * 按指定图片格式补生成缩略图
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 16:00
+     **/
+    @PostMapping("/feign/dev/file/generateThumbnailWithFormat")
+    void generateThumbnailWithFormat(@RequestParam(value = "fileId", required = false) String fileId,
+                                     @RequestParam(value = "imageFormat", required = false) String imageFormat);
+
+    /**
+     * 发起原生分片上传
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 20:00
+     **/
+    @PostMapping("/feign/dev/file/initMultipartUpload")
+    JSONObject initMultipartUpload(@RequestParam(value = "engine", required = false) String engine,
+                                   @RequestParam(value = "fileName", required = false) String fileName);
+
+    /**
+     * 上传一个原生分片，请求体为分片字节
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 20:00
+     **/
+    @PostMapping("/feign/dev/file/uploadMultipartPart")
+    String uploadMultipartPart(@RequestParam(value = "engine", required = false) String engine,
+                               @RequestParam(value = "bucket", required = false) String bucket,
+                               @RequestParam(value = "fileKey", required = false) String fileKey,
+                               @RequestParam(value = "uploadId", required = false) String uploadId,
+                               @RequestParam(value = "partNumber") int partNumber,
+                               @RequestParam(value = "size") long size,
+                               @RequestBody(required = false) byte[] content);
+
+    /**
+     * 合并原生分片并登记为底座文件
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 20:00
+     **/
+    @PostMapping("/feign/dev/file/completeMultipartUploadReturnId")
+    String completeMultipartUploadReturnId(@RequestParam(value = "engine", required = false) String engine,
+                                           @RequestParam(value = "bucket", required = false) String bucket,
+                                           @RequestParam(value = "fileKey", required = false) String fileKey,
+                                           @RequestParam(value = "uploadId", required = false) String uploadId,
+                                           @RequestParam(value = "partTotal") int partTotal,
+                                           @RequestParam(value = "fileName", required = false) String fileName,
+                                           @RequestParam(value = "sizeBytes", required = false) Long sizeBytes);
+
+    /**
+     * 中止原生分片上传
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 20:00
+     **/
+    @PostMapping("/feign/dev/file/abortMultipartUpload")
+    void abortMultipartUpload(@RequestParam(value = "engine", required = false) String engine,
+                              @RequestParam(value = "bucket", required = false) String bucket,
+                              @RequestParam(value = "fileKey", required = false) String fileKey,
+                              @RequestParam(value = "uploadId", required = false) String uploadId);
+
+    /**
+     * 查询存储桶的对象锁与版本控制
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 22:00
+     **/
+    @PostMapping("/feign/dev/file/getObjectLockInfo")
+    JSONObject getObjectLockInfo(@RequestParam(value = "engine", required = false) String engine,
+                                 @RequestParam(value = "bucket", required = false) String bucket);
+
+    /**
+     * 给存储对象全部版本设置或解除法律保留
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 22:00
+     **/
+    @PostMapping("/feign/dev/file/setObjectLegalHold")
+    int setObjectLegalHold(@RequestParam(value = "engine", required = false) String engine,
+                           @RequestParam(value = "bucket", required = false) String bucket,
+                           @RequestParam(value = "fileKey", required = false) String fileKey,
+                           @RequestParam(value = "on") boolean on);
+
+    /**
+     * 设置存储对象全部版本的保留期，时间格式 yyyy-MM-dd HH:mm:ss
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 22:00
+     **/
+    @PostMapping("/feign/dev/file/setObjectRetention")
+    int setObjectRetention(@RequestParam(value = "engine", required = false) String engine,
+                           @RequestParam(value = "bucket", required = false) String bucket,
+                           @RequestParam(value = "fileKey", required = false) String fileKey,
+                           @RequestParam(value = "retainUntil", required = false) String retainUntil);
+
+    /**
+     * 物理删除底座文件并删除存储对象的全部版本
+     *
+     * @author yubaoshan
+     * @date 2026/10/25 22:00
+     **/
+    @PostMapping("/feign/dev/file/deleteAbsoluteAllVersionsById")
+    int deleteAbsoluteAllVersionsById(@RequestParam(value = "id") String id,
+                                      @RequestParam(value = "bypassGovernance") boolean bypassGovernance);
+
+    /**
+     * 查询文件详情（含已逻辑删除的）
+     *
+     * @author yubaoshan
+     * @date 2026/10/26 14:00
+     **/
+    @PostMapping("/feign/dev/file/getFileInfoByIdIncludeDeleted")
+    JSONObject getFileInfoByIdIncludeDeleted(@RequestParam(value = "id", required = false) String id);
+
+    /**
+     * 把字节写入RUSTFS指定桶和键
+     *
+     * @author yubaoshan
+     * @date 2026/12/02 21:00
+     **/
+    @PostMapping("/feign/dev/file/storageRustFsFile")
+    void storageRustFsFile(@RequestParam(value = "bucket", required = false) String bucket,
+                           @RequestParam(value = "key", required = false) String key,
+                           @RequestBody(required = false) byte[] bytes);
+
+    /**
+     * 按前缀删除RUSTFS对象
+     *
+     * @author yubaoshan
+     * @date 2026/12/02 21:00
+     **/
+    @PostMapping("/feign/dev/file/deleteRustFsByPrefix")
+    int deleteRustFsByPrefix(@RequestParam(value = "bucket", required = false) String bucket,
+                             @RequestParam(value = "prefix", required = false) String prefix);
 }

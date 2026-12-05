@@ -1,5 +1,6 @@
 package vip.xiaonuo.dev.api.context;
 
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.json.JSONArray;
@@ -18,6 +19,7 @@ import vip.xiaonuo.dev.feign.DevFileFeign;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -170,5 +172,80 @@ public class DevFileApiContextBean implements DevFileApi {
     @Override
     public String registerSharedFileReturnId(String sourceFileId, String targetEngine, String fileName, Long sizeBytes) {
         return this.devFileFeign.registerSharedFileReturnId(sourceFileId, targetEngine, fileName, sizeBytes);
+    }
+
+    @Override
+    public boolean isFileEncrypted(String fileId) {
+        return this.devFileFeign.isFileEncrypted(fileId);
+    }
+
+    @Override
+    public byte[] readFileHead(String engine, String bucket, String fileKey, int maxBytes) {
+        return this.devFileFeign.readFileHead(engine, bucket, fileKey, maxBytes);
+    }
+
+    @Override
+    public void generateThumbnail(String fileId, String imageFormat) {
+        this.devFileFeign.generateThumbnailWithFormat(fileId, imageFormat);
+    }
+
+    @Override
+    public JSONObject initMultipartUpload(String engine, String fileName) {
+        return this.devFileFeign.initMultipartUpload(engine, fileName);
+    }
+
+    @Override
+    public String uploadMultipartPart(String engine, String bucket, String fileKey, String uploadId, int partNumber,
+                                      InputStream inputStream, long size) {
+        // Feign请求体需整体发送，跨服务时会把分片读入内存；读取后不关闭输入流，与本地实现口径一致
+        byte[] content = ObjectUtil.isNull(inputStream) ? null : IoUtil.readBytes(inputStream, false);
+        return this.devFileFeign.uploadMultipartPart(engine, bucket, fileKey, uploadId, partNumber, size, content);
+    }
+
+    @Override
+    public String completeMultipartUploadReturnId(String engine, String bucket, String fileKey, String uploadId,
+                                                  int partTotal, String fileName, Long sizeBytes) {
+        return this.devFileFeign.completeMultipartUploadReturnId(engine, bucket, fileKey, uploadId, partTotal, fileName, sizeBytes);
+    }
+
+    @Override
+    public void abortMultipartUpload(String engine, String bucket, String fileKey, String uploadId) {
+        this.devFileFeign.abortMultipartUpload(engine, bucket, fileKey, uploadId);
+    }
+
+    @Override
+    public JSONObject getObjectLockInfo(String engine, String bucket) {
+        return this.devFileFeign.getObjectLockInfo(engine, bucket);
+    }
+
+    @Override
+    public int setObjectLegalHold(String engine, String bucket, String fileKey, boolean on) {
+        return this.devFileFeign.setObjectLegalHold(engine, bucket, fileKey, on);
+    }
+
+    @Override
+    public int setObjectRetention(String engine, String bucket, String fileKey, Date retainUntil) {
+        return this.devFileFeign.setObjectRetention(engine, bucket, fileKey,
+                ObjectUtil.isNull(retainUntil) ? null : DateUtil.formatDateTime(retainUntil));
+    }
+
+    @Override
+    public int deleteAbsoluteAllVersionsById(String id, boolean bypassGovernance) {
+        return this.devFileFeign.deleteAbsoluteAllVersionsById(id, bypassGovernance);
+    }
+
+    @Override
+    public JSONObject getFileInfoByIdIncludeDeleted(String id) {
+        return this.devFileFeign.getFileInfoByIdIncludeDeleted(id);
+    }
+
+    @Override
+    public void storageRustFsFile(String bucket, String key, byte[] bytes) {
+        this.devFileFeign.storageRustFsFile(bucket, key, bytes);
+    }
+
+    @Override
+    public int deleteRustFsByPrefix(String bucket, String prefix) {
+        return this.devFileFeign.deleteRustFsByPrefix(bucket, prefix);
     }
 }
