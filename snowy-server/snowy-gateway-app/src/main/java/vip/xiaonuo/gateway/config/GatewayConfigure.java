@@ -90,6 +90,8 @@ public class GatewayConfigure {
             "/druid/**",
             "/images/**",
             /* 移动端静态资源 */
+            "/api/webapp/mobile/swiper/**",
+            "/api/webapp/mobile/fileImg/**",
             "/api/webapp/images/**",
 
             /* 认证相关 */
@@ -102,6 +104,7 @@ public class GatewayConfigure {
             "/api/webapp/auth/c/doLoginByEmail",
             "/api/webapp/auth/c/doLoginByOtp",
             "/api/webapp/auth/c/isLogin",
+            "/api/webapp/auth/c/doLogout",
             "/api/webapp/auth/b/open/user/logout",
 
             "/api/webapp/auth/b/getPicCaptcha",
@@ -235,7 +238,9 @@ public class GatewayConfigure {
      */
     private static final String[] CLIENT_USER_PERMISSION_PATH_ARR = {
             "/api/webapp/auth/c/**",
-            "/api/webapp/client/c/**"
+            "/api/webapp/client/c/**",
+            /* C端用户个人中心 */
+            "/api/webapp/client/userCenter/**"
     };
 
 
