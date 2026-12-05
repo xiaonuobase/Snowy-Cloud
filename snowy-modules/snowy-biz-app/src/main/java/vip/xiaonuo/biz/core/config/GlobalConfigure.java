@@ -70,7 +70,6 @@ import vip.xiaonuo.auth.core.pojo.SaBaseLoginUser;
 import vip.xiaonuo.auth.core.util.StpClientLoginUserUtil;
 import vip.xiaonuo.auth.core.util.StpClientUtil;
 import vip.xiaonuo.auth.core.util.StpLoginUserUtil;
-import vip.xiaonuo.auth.modular.login.enums.AuthExceptionEnum;
 import vip.xiaonuo.biz.core.handler.GlobalExceptionUtil;
 import vip.xiaonuo.common.annotation.CommonNoRepeat;
 import vip.xiaonuo.common.annotation.CommonWrapper;
@@ -303,7 +302,7 @@ public class GlobalConfigure implements WebMvcConfigurer {
                                 SaBaseLoginUser loginUser = StpLoginUserUtil.getLoginUser();
                                 if (ObjectUtil.isNotEmpty(loginUser) && loginUser.checkExpired()) {
                                     StpUtil.logout();
-                                    throw new CommonException(HttpStatus.HTTP_UNAUTHORIZED, AuthExceptionEnum.ACCOUNT_EXPIRED.getValue());
+                                    throw new CommonException(HttpStatus.HTTP_UNAUTHORIZED, "账号已过期，请联系管理员");
                                 }
                                 // 更新过期时间
                                 StpUtil.renewTimeout(saTokenConfig.getTimeout());
@@ -322,7 +321,7 @@ public class GlobalConfigure implements WebMvcConfigurer {
                                 SaBaseClientLoginUser clientLoginUser = StpClientLoginUserUtil.getClientLoginUser();
                                 if (ObjectUtil.isNotEmpty(clientLoginUser) && clientLoginUser.checkExpired()) {
                                     StpClientUtil.logout();
-                                    throw new CommonException(HttpStatus.HTTP_UNAUTHORIZED, AuthExceptionEnum.ACCOUNT_EXPIRED.getValue());
+                                    throw new CommonException(HttpStatus.HTTP_UNAUTHORIZED, "账号已过期，请联系管理员");
                                 }
                                 // 更新过期时间
                                 StpClientUtil.renewTimeout(saTokenConfig.getTimeout());
