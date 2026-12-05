@@ -282,14 +282,18 @@ snowy:
       backend-url: http://localhost:9101
       file-url: http://localhost:9003/api/webapp
   # third-auth configuration iframe login
+  # No URL configured means disabled; explicit false disables legacy configuration too.
   third-auth:
-    enabled: false
-    default-provider: default
-    providers:
-      default:
-        user-info-url:
-      # other:
-      #   user-info-url:
+    # enabled: false
+    # Legacy single-provider configuration remains supported.
+    user-info-url:
+    # For multiple providers, set enabled=true and configure the following entries.
+    # default-provider: default
+    # providers:
+    #   default:
+    #     user-info-url:
+    #   other:
+    #     user-info-url:
 
 # plugin dev-sms configuration
 sms-oa:
