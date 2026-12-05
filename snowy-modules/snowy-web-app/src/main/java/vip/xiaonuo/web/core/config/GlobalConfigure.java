@@ -29,12 +29,19 @@ import cn.hutool.http.ContentType;
 import cn.hutool.http.Header;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.enums.SqlMethod;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
+import com.baomidou.mybatisplus.core.injector.AbstractMethod;
+import com.baomidou.mybatisplus.core.injector.DefaultSqlInjector;
+import com.baomidou.mybatisplus.core.injector.ISqlInjector;
+import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import org.apache.ibatis.mapping.MappedStatement;
+import org.apache.ibatis.mapping.SqlSource;
 import org.apache.ibatis.reflection.MetaObject;
 import org.apache.ibatis.reflection.ReflectionException;
 import org.aspectj.lang.JoinPoint;
@@ -233,6 +240,7 @@ public class GlobalConfigure implements WebMvcConfigurer {
             "/dev/file/page",
             "/dev/file/list",
             "/dev/file/delete",
+            "/dev/file/deleteAbsolute",
             "/dev/file/detail",
             "/dev/job/**",
             "/dev/log/**",
@@ -665,6 +673,63 @@ public class GlobalConfigure implements WebMvcConfigurer {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         interceptor.addInnerInterceptor(new PaginationInnerInterceptor());
         return interceptor;
+    }
+
+    /**
+     * 物理删除
+     */
+    public static class DeleteAbsoluteById extends AbstractMethod {
+
+        protected DeleteAbsoluteById(String methodName) {
+            super(methodName);
+        }
+
+        @Override
+        public MappedStatement injectMappedStatement(Class<?> mapperClass, Class<?> modelClass, TableInfo tableInfo) {
+            SqlMethod sqlMethod = SqlMethod.DELETE_BY_ID;
+            String sql = String.format(sqlMethod.getSql(), tableInfo.getTableName(), tableInfo.getKeyColumn(), tableInfo.getKeyProperty());
+            SqlSource sqlSource = this.languageDriver.createSqlSource(this.configuration, sql, Object.class);
+            return this.addDeleteMappedStatement(mapperClass, "deleteAbsoluteById", sqlSource);
+        }
+    }
+
+    /**
+     * 按主键查询，不带逻辑删除条件
+     */
+    public static class SelectByIdIncludeDeleted extends AbstractMethod {
+
+        protected SelectByIdIncludeDeleted(String methodName) {
+            super(methodName);
+        }
+
+        @Override
+        public MappedStatement injectMappedStatement(Class<?> mapperClass, Class<?> modelClass, TableInfo tableInfo) {
+            String sql = String.format(SqlMethod.SELECT_BY_ID.getSql(), sqlSelectColumns(tableInfo, false),
+                    tableInfo.getTableName(), tableInfo.getKeyColumn(), tableInfo.getKeyProperty(), "");
+            SqlSource sqlSource = this.languageDriver.createSqlSource(this.configuration, sql, Object.class);
+            return this.addSelectMappedStatementForTable(mapperClass, "selectByIdIncludeDeleted", sqlSource, tableInfo);
+        }
+    }
+
+    /**
+     * 自定义SQL注入器
+     */
+    public static class MpSqlInjector extends DefaultSqlInjector {
+        @Override
+        public List<AbstractMethod> getMethodList(Class<?> mapperClass, TableInfo tableInfo) {
+            List<AbstractMethod> methodList = super.getMethodList(mapperClass, tableInfo);
+            methodList.add(new DeleteAbsoluteById("deleteAbsoluteById"));
+            // 与MP自带的按主键方法一致，无主键的表不注册
+            if (tableInfo.havePK()) {
+                methodList.add(new SelectByIdIncludeDeleted("selectByIdIncludeDeleted"));
+            }
+            return methodList;
+        }
+    }
+
+    @Bean
+    public ISqlInjector sqlInjector() {
+        return new MpSqlInjector();
     }
 
     /**
