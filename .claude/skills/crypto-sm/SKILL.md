@@ -59,8 +59,9 @@ public class BizPatient extends CommonEntity {
 ### ⚠️ SM4 字段的查询限制（必读）
 
 SM4-CBC 用固定 key/IV，同一明文的密文固定，但密文不保留明文的子串关系：**like 模糊查询密文字段查不到任何结果**。处理方案：
-- 精确查询：`queryWrapper.lambda().eq(BizPatient::getPhone, 手机号明文)` —— TypeHandler 会让 MP 用密文比对？**不会自动**，需要走 eq 前手动 `CommonCryptogramUtil.doSm4CbcEncrypt(phone)` 加密后比对（以 SysUserServiceImpl / BizUserServiceImpl 现有手机号查询写法为准，模仿之）
-- 模糊查询：另存脱敏/哈希辅助列（如 PHONE_HASH 存 SM3 摘要用于查重）
+- 精确查询：TypeHandler **不会**自动把查询条件加密，要手动转成密文比对；库里可能同时存在 CBC 新密文和历史 ECB 密文，所以用 `in` + 候选密文，不要用 `eq` + 单个密文（老数据会查不到、查重会漏）
+- 正确写法：`.in(BizPatient::getPhone, CommonCryptogramUtil.doSm4CbcEncryptCandidates(phone))`（以 SysUserServiceImpl / BizUserServiceImpl 现有手机号查询写法为准，模仿之）
+- 模糊查询：需要另行设计检索方案；整值 SM3 摘要辅助列只能用于精确匹配/查重，不能支持子串查询
 - 列表展示：自动解密无需处理；需要脱敏展示（138****5678）在前端或 Result 层处理
 
 ## 登录/改密流程（不要自造）

@@ -32,9 +32,16 @@ Object v = commonCacheOperator.get(key);                   // 取（无则 null�
 commonCacheOperator.remove(key1, key2);                    // 删一个或多个
 commonCacheOperator.removeBatch("prefix:*");               // 按模式批量删
 commonCacheOperator.getAllKeys();                          // 全部 key（调试用）
+
+// 以下为原子操作，适合验证码、限流、失败计数等并发场景
+boolean ok = commonCacheOperator.putIfAbsent(key, value, 60); // 不存在才写入，返回是否写入成功
+Object once = commonCacheOperator.getAndRemove(key);       // 取出即删除（一次性数据，如验证码）
+long n = commonCacheOperator.incrementCounter(key, 3600);  // 计数器自增并返回新值，首次计数时设过期秒数
+commonCacheOperator.removeCounter(key);                    // 删除计数器
 ```
 
 - key 命名：`{业务}:{对象}:{标识}` 小写冒号分层，如 `biz:supplier:count`；框架已占用的前缀见 CacheConstant（`permission-resource`、`auth-b-permission-list:` 等，**不要冲突**）；多服务共用同一命名空间，**业务前缀必须带上**，防止与其他服务撞 key
+- 计数器的 key 自动加 `Counter:` 前缀（不是 `Cache:`），按字符串存储；只能用 incrementCounter / removeCounter 读写，不要用 get/put 读写同一个 key
 - 值直接存对象（Redisson 编解码），不需要先 JSON 序列化
 
 ## 需要原生 Redis 结构/锁时：RedissonClient
