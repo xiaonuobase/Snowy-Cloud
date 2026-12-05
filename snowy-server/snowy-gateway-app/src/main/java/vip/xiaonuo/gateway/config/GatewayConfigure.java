@@ -102,6 +102,7 @@ public class GatewayConfigure {
             "/api/webapp/auth/c/doLoginByEmail",
             "/api/webapp/auth/c/doLoginByOtp",
             "/api/webapp/auth/c/isLogin",
+            "/api/webapp/auth/b/open/user/logout",
 
             "/api/webapp/auth/b/getPicCaptcha",
             "/api/webapp/auth/b/getPhoneValidCode",

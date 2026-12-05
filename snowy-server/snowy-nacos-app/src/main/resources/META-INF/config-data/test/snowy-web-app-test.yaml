@@ -287,6 +287,8 @@ snowy:
     # enabled: false
     # Legacy single-provider configuration remains supported.
     user-info-url:
+    # 同步接口静态令牌，第三方调用 X-Sync-Token 头传入；不配置则同步接口拒绝
+    sync-token:
     # For multiple providers, set enabled=true and configure the following entries.
     # default-provider: default
     # providers:
