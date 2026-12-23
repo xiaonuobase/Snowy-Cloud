@@ -22,6 +22,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.exception.CommonException;
@@ -252,5 +253,34 @@ public class DevFileFeignProvider implements DevFileFeign {
     @Override
     public int deleteRustFsByPrefix(String bucket, String prefix) {
         return devFileApi.deleteRustFsByPrefix(bucket, prefix);
+    }
+
+    // 调用方的事务不跨服务传递，预留和写入在本服务内开启事务
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String prepareDynamicUpload(String fileName, Long size, String ownerId, boolean isDownloadAuth) {
+        return devFileApi.prepareDynamicUpload(fileName, size, ownerId, isDownloadAuth);
+    }
+
+    @Override
+    public boolean isFileOwnedBy(String fileId, String ownerId) {
+        return devFileApi.isFileOwnedBy(fileId, ownerId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void writePreparedUpload(String fileId, MultipartFile file) {
+        devFileApi.writePreparedUpload(fileId, file);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void writePreparedDerivedUpload(String fileId, MultipartFile file, String parentFileId) {
+        devFileApi.writePreparedDerivedUpload(fileId, file, parentFileId);
+    }
+
+    @Override
+    public String cleanupPreparedUpload(String fileId) {
+        return devFileApi.cleanupPreparedUpload(fileId);
     }
 }

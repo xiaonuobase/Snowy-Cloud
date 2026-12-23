@@ -16,9 +16,11 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import feign.Response;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.consts.FeignConstant;
 
@@ -39,8 +41,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2021/10/13 14:01
      **/
-    @PostMapping("/feign/dev/file/uploadDynamicReturnId")
-    String uploadDynamicReturnId(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/uploadDynamicReturnId", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String uploadDynamicReturnId(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * 动态上传文件返回url（使用系统配置的默认文件引擎）
@@ -48,8 +50,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2021/10/13 14:01
      **/
-    @PostMapping("/feign/dev/file/uploadDynamicReturnUrl")
-    String uploadDynamicReturnUrl(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/uploadDynamicReturnUrl", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String uploadDynamicReturnUrl(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /* =========本地文件========= */
 
@@ -60,8 +62,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnUrlLocal")
-    String storageFileWithReturnUrlLocal(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnUrlLocal", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnUrlLocal(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * 上传文件返回Id
@@ -70,8 +72,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnIdLocal")
-    String storageFileWithReturnIdLocal(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnIdLocal", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnIdLocal(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /* =========阿里云文件========= */
 
@@ -82,8 +84,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnUrlAliyun")
-    String storageFileWithReturnUrlAliyun(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnUrlAliyun", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnUrlAliyun(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * 上传文件返回Id
@@ -92,8 +94,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnIdAliyun")
-    String storageFileWithReturnIdAliyun(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnIdAliyun", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnIdAliyun(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /* =========腾讯云件========= */
 
@@ -104,8 +106,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnUrlTencent")
-    String storageFileWithReturnUrlTencent(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnUrlTencent", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnUrlTencent(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * 上传文件返回Id
@@ -114,8 +116,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnIdTencent")
-    String storageFileWithReturnIdTencent(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnIdTencent", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnIdTencent(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /* =========MINIO件========= */
 
@@ -126,8 +128,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnUrlMinio")
-    String storageFileWithReturnUrlMinio(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnUrlMinio", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnUrlMinio(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * 上传文件返回Id
@@ -136,8 +138,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnUrlFtp")
-    String storageFileWithReturnUrlFtp(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnUrlFtp", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnUrlFtp(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * 上传文件返回Id
@@ -146,8 +148,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnIdFtp")
-    String storageFileWithReturnIdFtp(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnIdFtp", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnIdFtp(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * 上传文件返回Id
@@ -156,8 +158,8 @@ public interface DevFileFeign {
      * @author xuyuxiang
      * @date 2022/6/22 17:44
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnIdMinio")
-    String storageFileWithReturnIdMinio(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnIdMinio", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnIdMinio(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * 通过文件id查询文件详情
@@ -193,8 +195,8 @@ public interface DevFileFeign {
      * @author yubaoshan
      * @date 2025/8/6 21:18
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnUrlOss")
-    String storageFileWithReturnUrlOss(@RequestParam(value = "file") MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnUrlOss", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnUrlOss(@RequestPart(value = "file") MultipartFile file);
 
     /**
      * 根据配置的存储类型，返回不同的URL
@@ -214,8 +216,8 @@ public interface DevFileFeign {
      * @author yubaoshan
      * @date 2026/10/16 10:00
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnUrlRustfs")
-    String storageFileWithReturnUrlRustfs(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnUrlRustfs", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnUrlRustfs(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * RUSTFS上传文件返回Id
@@ -223,8 +225,8 @@ public interface DevFileFeign {
      * @author yubaoshan
      * @date 2026/10/16 10:00
      **/
-    @PostMapping("/feign/dev/file/storageFileWithReturnIdRustfs")
-    String storageFileWithReturnIdRustfs(@RequestParam(value = "file",required = false) MultipartFile file);
+    @PostMapping(value = "/feign/dev/file/storageFileWithReturnIdRustfs", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String storageFileWithReturnIdRustfs(@RequestPart(value = "file",required = false) MultipartFile file);
 
     /**
      * 根据存储引擎、桶名和文件键读取文件实际字节数，文件不存在返回null
@@ -450,4 +452,56 @@ public interface DevFileFeign {
     @PostMapping("/feign/dev/file/deleteRustFsByPrefix")
     int deleteRustFsByPrefix(@RequestParam(value = "bucket", required = false) String bucket,
                              @RequestParam(value = "prefix", required = false) String prefix);
+
+    /**
+     * 预留上传文件并指定是否鉴权下载
+     *
+     * @author xuyuxiang
+     * @date 2026/12/23 10:00
+     */
+    @PostMapping("/feign/dev/file/prepareDynamicUpload")
+    String prepareDynamicUpload(@RequestParam(value = "fileName", required = false) String fileName,
+                                @RequestParam(value = "size", required = false) Long size,
+                                @RequestParam(value = "ownerId", required = false) String ownerId,
+                                @RequestParam(value = "isDownloadAuth", required = false) boolean isDownloadAuth);
+
+    /**
+     * 校验文件是否属于指定用户
+     *
+     * @author xuyuxiang
+     * @date 2026/12/23 10:00
+     */
+    @PostMapping("/feign/dev/file/isFileOwnedBy")
+    boolean isFileOwnedBy(@RequestParam(value = "fileId", required = false) String fileId,
+                          @RequestParam(value = "ownerId", required = false) String ownerId);
+
+    /**
+     * 写入预留文件
+     *
+     * @author xuyuxiang
+     * @date 2026/12/23 10:00
+     */
+    @PostMapping(value = "/feign/dev/file/writePreparedUpload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    void writePreparedUpload(@RequestParam(value = "fileId", required = false) String fileId,
+                             @RequestPart(value = "file", required = false) MultipartFile file);
+
+    /**
+     * 写入预留文件并绑定为原文件的派生文件
+     *
+     * @author xuyuxiang
+     * @date 2026/12/23 10:00
+     */
+    @PostMapping(value = "/feign/dev/file/writePreparedDerivedUpload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    void writePreparedDerivedUpload(@RequestParam(value = "fileId", required = false) String fileId,
+                                    @RequestPart(value = "file", required = false) MultipartFile file,
+                                    @RequestParam(value = "parentFileId", required = false) String parentFileId);
+
+    /**
+     * 回收未提交的预留文件，返回等待、保留或已删除状态
+     *
+     * @author xuyuxiang
+     * @date 2026/12/23 10:00
+     */
+    @PostMapping("/feign/dev/file/cleanupPreparedUpload")
+    String cleanupPreparedUpload(@RequestParam(value = "fileId", required = false) String fileId);
 }

@@ -11,9 +11,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 import vip.xiaonuo.common.exception.CommonException;
 import vip.xiaonuo.dev.api.DevFileApi;
+import vip.xiaonuo.dev.api.enums.DevFileCleanupResultEnum;
 import vip.xiaonuo.dev.feign.DevFileFeign;
 
 import java.io.IOException;
@@ -247,5 +250,80 @@ public class DevFileApiContextBean implements DevFileApi {
     @Override
     public int deleteRustFsByPrefix(String bucket, String prefix) {
         return this.devFileFeign.deleteRustFsByPrefix(bucket, prefix);
+    }
+
+    @Override
+    public String prepareDynamicUpload(String fileName, Long size, String ownerId) {
+        return this.prepareDynamicUpload(fileName, size, ownerId, true);
+    }
+
+    @Override
+    public String prepareDynamicUpload(String fileName, Long size, String ownerId, boolean isDownloadAuth) {
+        requireTransaction();
+        String fileId = this.devFileFeign.prepareDynamicUpload(fileName, size, ownerId, isDownloadAuth);
+        registerRollback(fileId, false);
+        return fileId;
+    }
+
+    @Override
+    public boolean isFileOwnedBy(String fileId, String ownerId) {
+        return this.devFileFeign.isFileOwnedBy(fileId, ownerId);
+    }
+
+    @Override
+    public void writePreparedUpload(String fileId, MultipartFile file) {
+        requireTransaction();
+        this.devFileFeign.writePreparedUpload(fileId, file);
+        registerRollback(fileId, true);
+    }
+
+    @Override
+    public void writePreparedDerivedUpload(String fileId, MultipartFile file, String parentFileId) {
+        requireTransaction();
+        this.devFileFeign.writePreparedDerivedUpload(fileId, file, parentFileId);
+        registerRollback(fileId, true);
+    }
+
+    @Override
+    public String cleanupPreparedUpload(String fileId) {
+        return this.devFileFeign.cleanupPreparedUpload(fileId);
+    }
+
+    /**
+     * 校验当前存在业务事务，与单体版的调用约束保持一致
+     *
+     * @author xuyuxiang
+     * @date 2026/12/23 10:00
+     */
+    private void requireTransaction() {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new CommonException("预留文件的登记和写入须在业务事务内调用");
+        }
+    }
+
+    /**
+     * 业务事务回滚时，回收远程服务已提交的预留文件
+     *
+     * @author xuyuxiang
+     * @date 2026/12/23 10:00
+     */
+    private void registerRollback(String fileId, boolean isWritten) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status != STATUS_ROLLED_BACK) {
+                    return;
+                }
+                try {
+                    String result = devFileFeign.cleanupPreparedUpload(fileId);
+                    // 本事务写入的文件已在远程服务标记就绪，回收接口会保留，需直接删除
+                    if (isWritten && DevFileCleanupResultEnum.RETAINED.getValue().equals(result)) {
+                        devFileFeign.deleteAbsoluteById(fileId);
+                    }
+                } catch (Exception e) {
+                    log.error(">>> 业务回滚后回收预留文件失败，文件id：{}", fileId, e);
+                }
+            }
+        });
     }
 }
